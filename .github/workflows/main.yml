@@ -13,6 +13,28 @@ jobs:
     - run: git fetch origin master
     - uses: flux-framework/pr-validator@master
 
+  strict-c:
+    # Build in strict ISO C mode with gcc and clang, so that use of
+    #  non-standard functions without the required feature test macros
+    #  fails here, as it does by default with some compilers.
+    name: make check (${{ matrix.cc }}, -std=c99)
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+    - name: checkout
+      uses: actions/checkout@v6
+    - name: install lua and clang
+      run: |
+        sudo apt-get update
+        sudo apt-get install -yy lua5.4 liblua5.4-dev clang
+    - name: make check
+      run: |
+        make check LUA=lua5.4 CC=${{ matrix.cc }} \
+            CFLAGS="-std=c99 -Werror"
+
   ci-checks:
     name: make check (Lua ${{ matrix.lua }})
     # Ubuntu 26.04 is the first release to package Lua 5.5
