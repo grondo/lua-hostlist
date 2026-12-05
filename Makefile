@@ -73,7 +73,10 @@ LIBHOSTLIST_SRCS := \
 
 LIBHOSTLIST_OBJS := $(LIBHOSTLIST_SRCS:.c=.o)
 
-override CFLAGS+=  -Wall -ggdb -I. $(LUA_CFLAGS)
+#  libhostlist uses GNU and POSIX extensions such as asprintf() and
+#   open_memstream(). Define _GNU_SOURCE as in flux-core, so these are
+#   declared regardless of the compiler's default C standard.
+override CFLAGS+=  -Wall -ggdb -D_GNU_SOURCE -I. $(LUA_CFLAGS)
 override LDFLAGS+= $(LUA_LIBS)
 
 .SUFFIXES: .c .o .so
